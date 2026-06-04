@@ -1,0 +1,248 @@
+@model IEnumerable<uluşaım_sitesi.Models.Hat>
+@{
+    ViewData["Title"] = "Otobüsüm Nerede?";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<style>
+    .hat-listesi { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:12px; margin-bottom:24px; }
+    .hat-kart {
+        background:#fff; border:1px solid var(--bd); border-radius:var(--radius);
+        padding:16px 18px; cursor:pointer; transition:all .2s;
+        display:flex; align-items:center; gap:12px;
+    }
+    .hat-kart:hover { border-color:var(--teal); transform:translateY(-2px); box-shadow:0 6px 20px rgba(0,0,0,0.07); }
+    .hat-kart.secili { border-color:var(--teal); background:var(--teal-lt); }
+    .hat-no {
+        width:42px; height:42px; border-radius:10px; background:var(--navy);
+        color:#fff; font-size:13px; font-weight:700; display:flex; align-items:center; justify-content:center; flex-shrink:0;
+    }
+    .hat-adi { font-size:13px; font-weight:600; color:var(--text); }
+
+    #live-map-container {
+        display:none; background:#fff; border:1px solid var(--bd);
+        border-radius:var(--radius); overflow:hidden; margin-bottom:24px;
+    }
+    .map-topbar {
+        display:flex; align-items:center; justify-content:space-between;
+        padding:14px 20px; border-bottom:1px solid var(--bd);
+    }
+    .map-hat-bilgi { font-size:14px; font-weight:600; color:var(--navy); display:flex; align-items:center; gap:8px; }
+    .btn-kapat {
+        background:#fff0f0; color:#c0392b; border:1px solid #fca5a5;
+        padding:7px 16px; border-radius:8px; font-size:13px; font-weight:500; cursor:pointer;
+        display:flex; align-items:center; gap:7px; transition:all .18s;
+    }
+    .btn-kapat:hover { background:#fee2e2; }
+
+    .map-stats {
+        display:flex; gap:0; border-top:1px solid var(--bd);
+    }
+    .map-stat {
+        flex:1; padding:12px 16px; text-align:center;
+        border-right:1px solid var(--bd);
+    }
+    .map-stat:last-child { border-right:none; }
+    .map-stat-lbl { font-size:11px; color:var(--muted); margin-bottom:3px; }
+    .map-stat-val { font-size:16px; font-weight:700; color:var(--navy); }
+
+    #map { height:500px; width:100%; }
+
+    .durak-icon-div {
+        background-color:#042C53; color:white; border-radius:50%;
+        display:flex; align-items:center; justify-content:center;
+        font-weight:bold; border:2px solid white;
+        box-shadow:0 2px 8px rgba(0,0,0,0.25); font-size:13px;
+    }
+</style>
+}
+
+<div class="page-hero">
+    <h1><i class="fas fa-map-marker-alt"></i> Otobüsüm Nerede?</h1>
+    <p>Hat seçerek otobüsü canlı takip edin</p>
+</div>
+<div class="breadcrumb">
+    <div class="breadcrumb-inner">
+        <a asp-controller="Home" asp-action="Index">Anasayfa</a>
+        <i class="fas fa-chevron-right"></i>
+        <span>Otobüsüm Nerede?</span>
+    </div>
+</div>
+
+<div class="inner-wrap">
+
+    <div id="live-map-container">
+        <div class="map-topbar">
+            <div class="map-hat-bilgi">
+                <i class="fas fa-satellite-dish" style="color:var(--teal);"></i>
+                <span id="hat-adi-display">Hat Seçiniz</span>
+                <span style="font-size:12px;font-weight:400;color:var(--muted);">— Canlı Takip</span>
+            </div>
+            <button class="btn-kapat" onclick="haritayiKapat()">
+                <i class="fas fa-times"></i> Takibi Kapat
+            </button>
+        </div>
+        <div id="map"></div>
+        <div class="map-stats">
+            <div class="map-stat">
+                <div class="map-stat-lbl">HIZ</div>
+                <div class="map-stat-val"><span id="live-speed">0.0</span> <span style="font-size:12px;font-weight:400;color:var(--muted);">km/h</span></div>
+            </div>
+            <div class="map-stat">
+                <div class="map-stat-lbl">SON GÜNCELLEME</div>
+                <div class="map-stat-val" id="last-update" style="font-size:14px;">--:--</div>
+            </div>
+            <div class="map-stat">
+                <div class="map-stat-lbl">SÜRÜCÜ</div>
+                <div class="map-stat-val" style="font-size:14px;">Zahid Arslan</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="sec-head">
+        <h2>Hat Seçin</h2>
+    </div>
+    <div class="hat-listesi">
+        @if (Model != null)
+        {
+            int hatNo = 1;
+            foreach (var hat in Model)
+            {
+               <div class="hat-kart" id="hk-@hat.Id" onclick="haritayiAc('@hat.Ad','hk-@hat.Id', @hat.Id)">
+                    <div class="hat-no">@hatNo.ToString("D2")</div>
+                    <div class="hat-adi">@hat.Ad</div>
+                </div>
+                hatNo++;
+            }
+        }
+    </div>
+
+</div>
+@section Scripts {
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+    var map, busMarker = null, busPath = null, routeGuide = null;
+    var updateInterval, pathCoords = [], lastPos = null, lastTime = null;
+    var currentHatId = null, isDonus = false, stopMarkers = [];
+
+    var dIcon     = L.divIcon({ className:'custom-div-icon', html:"<div class='durak-icon-div' style='width:26px;height:26px;'>D</div>", iconSize:[26,26], iconAnchor:[13,13] });
+    var startIcon = L.divIcon({ className:'custom-div-icon', html:"<div class='durak-icon-div' style='width:30px;height:30px;background:#1D9E75;'>A</div>", iconSize:[30,30], iconAnchor:[15,15] });
+    var endIcon   = L.divIcon({ className:'custom-div-icon', html:"<div class='durak-icon-div' style='width:30px;height:30px;background:#e74c3c;'>B</div>", iconSize:[30,30], iconAnchor:[15,15] });
+    var busIcon   = L.divIcon({ className:'custom-div-icon', html:"<div class='durak-icon-div' style='width:34px;height:34px;background:#1D9E75;font-size:16px;'>🚌</div>", iconSize:[34,34], iconAnchor:[17,17] });
+
+    function fixCoord(val) {
+        if (!val) return 0;
+        var v = parseFloat(val);
+        if (v > 90 || v < -90) {
+            var str = Math.abs(v).toString().replace(/[^0-9]/g, '');
+            if (str.length > 2) {
+                var fixed = parseFloat(str.substring(0, 2) + "." + str.substring(2));
+                return v < 0 ? -fixed : fixed;
+            }
+        }
+        return v;
+    }
+
+    function haritayiAc(hatAdi, kartId, hatId) {
+        currentHatId = hatId;
+
+        document.querySelectorAll('.hat-kart').forEach(function(k){ k.classList.remove('secili'); });
+        var kart = document.getElementById(kartId);
+        if (kart) kart.classList.add('secili');
+
+        document.getElementById('live-map-container').style.display = 'block';
+        document.getElementById('hat-adi-display').textContent = hatAdi;
+        document.getElementById('live-map-container').scrollIntoView({ behavior:'smooth', block:'start' });
+
+        if (!map) {
+            map = L.map('map').setView([41.095, 30.692], 13);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution:'© OpenStreetMap' }).addTo(map);
+            busPath = L.polyline([], { color:'#1D9E75', weight:5, opacity:0.85 }).addTo(map);
+        }
+
+        cizRotayi();
+
+        if (updateInterval) clearInterval(updateInterval);
+        updateInterval = setInterval(getLiveLocation, 3000);
+    }
+
+    function cizRotayi() {
+        stopMarkers.forEach(function(m){ map.removeLayer(m); });
+        stopMarkers = [];
+        if (routeGuide) { map.removeLayer(routeGuide); routeGuide = null; }
+
+        fetch('/Home/GetRouteStops?hatId=' + currentHatId + '&donusMu=' + isDonus)
+            .then(function(res){ return res.json(); })
+            .then(function(stops) {
+                if (!stops || stops.length === 0) return;
+
+                stops.forEach(function(s){
+                    s.lat = fixCoord(s.lat);
+                    s.lng = fixCoord(s.lng);
+                });
+
+                stops.forEach(function(stop, index) {
+                    var icon = index === 0 ? startIcon : (index === stops.length - 1 ? endIcon : dIcon);
+                    var marker = L.marker([stop.lat, stop.lng], { icon: icon }).bindPopup(stop.ad).addTo(map);
+                    stopMarkers.push(marker);
+                });
+
+                var osrmUrl = "https://router.project-osrm.org/route/v1/driving/" +
+                    stops.map(function(s){ return s.lng + "," + s.lat; }).join(";") +
+                    "?overview=full&geometries=geojson";
+
+                fetch(osrmUrl)
+                    .then(function(r){ return r.json(); })
+                    .then(function(data) {
+                        var coords = data.routes[0].geometry.coordinates.map(function(c){ return [c[1], c[0]]; });
+                        routeGuide = L.polyline(coords, { color:'#042C53', weight:6, opacity:0.6 }).addTo(map);
+                        map.fitBounds(routeGuide.getBounds(), { padding:[50,50] });
+                    })
+                    .catch(function() {
+                        var coords = stops.map(function(s){ return [s.lat, s.lng]; });
+                        routeGuide = L.polyline(coords, { color:'#042C53', weight:6, opacity:0.6 }).addTo(map);
+                        map.fitBounds(routeGuide.getBounds(), { padding:[50,50] });
+                    });
+            });
+    }
+
+    function getLiveLocation() {
+        fetch('/api/gps/son-konum')
+            .then(function(r){ return r.json(); })
+            .then(function(data) {
+                var lat = fixCoord(data.lat), lon = fixCoord(data.lon);
+                if (lat !== 0 && lon !== 0) {
+                    var newPos = [lat, lon], now = new Date();
+                    if (lastPos && lastTime) {
+                        var dist = getDistance(lastPos[0], lastPos[1], lat, lon);
+                        var timeDiff = (now - lastTime) / 3600000;
+                        var speed = dist / timeDiff;
+                        document.getElementById('live-speed').textContent = (speed > 110 ? 0 : speed).toFixed(1);
+                    }
+                    lastPos = newPos; lastTime = now;
+                    document.getElementById('last-update').textContent = now.toLocaleTimeString([], { hour:'2-digit', minute:'2-digit', second:'2-digit' });
+                    if (!busMarker) { busMarker = L.marker(newPos, { icon: busIcon }).addTo(map); }
+                    else { busMarker.setLatLng(newPos); }
+                    pathCoords.push(newPos);
+                    busPath.setLatLngs(pathCoords);
+                    map.panTo(newPos, { animate:true });
+                }
+            }).catch(function(){});
+    }
+
+    function getDistance(lat1, lon1, lat2, lon2) {
+        var R = 6371, dLat = (lat2-lat1)*Math.PI/180, dLon = (lon2-lon1)*Math.PI/180;
+        var a = Math.sin(dLat/2)*Math.sin(dLat/2) + Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLon/2)*Math.sin(dLon/2);
+        return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+    }
+
+    function haritayiKapat() {
+        document.getElementById('live-map-container').style.display = 'none';
+        document.querySelectorAll('.hat-kart').forEach(function(k){ k.classList.remove('secili'); });
+        clearInterval(updateInterval);
+    }
+    
+</script>
+}
+

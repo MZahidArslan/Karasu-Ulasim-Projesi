@@ -1,0 +1,227 @@
+@{
+    ViewData["Title"] = "Nasıl Giderim?";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet-routing-machine@latest/dist/leaflet-routing-machine.css" />
+<style>
+    #map { height:420px;width:100%;border-radius:var(--radius);display:none;margin-top:0; }
+    .ng-grid { display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:24px; }
+    @@media(max-width:768px){ .ng-grid { grid-template-columns:1fr; } }
+
+    .route-item {
+        background:#fff; border:1px solid var(--bd); border-radius:var(--radius);
+        padding:16px 18px; margin-bottom:12px;
+        display:flex; align-items:center; justify-content:space-between; gap:14px;
+    }
+    .route-left { display:flex;align-items:center;gap:14px; }
+    .line-number-box {
+        width:46px;height:46px;border-radius:10px;background:var(--navy);
+        color:#fff;font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;
+    }
+    .route-text h3 { font-size:14px;font-weight:600;color:var(--text);margin-bottom:4px; }
+    .route-text p  { font-size:12px;color:var(--muted); }
+    .view-times-btn {
+        background:var(--teal-lt);color:var(--teal-dk);border:1px solid #9FE1CB;
+        padding:8px 14px;border-radius:8px;font-size:13px;font-weight:500;
+        white-space:nowrap;text-decoration:none;display:flex;align-items:center;gap:6px;
+        transition:background .18s;
+    }
+    .view-times-btn:hover { background:#9FE1CB; }
+    .no-results {
+        text-align:center;padding:40px 20px;background:#fff;
+        border:1px solid var(--bd);border-radius:var(--radius);
+    }
+    .no-results i { font-size:40px;color:#d1d5db;display:block;margin-bottom:12px; }
+    .no-results p { color:var(--muted);font-size:14px; }
+    .results-header { font-size:16px;font-weight:700;color:var(--navy);margin-bottom:16px; }
+    .geo-btn {
+        background:var(--teal);color:#fff;border:none;
+        padding:10px 18px;border-radius:8px;font-size:13px;font-weight:500;
+        cursor:pointer;display:inline-flex;align-items:center;gap:8px;
+        margin-bottom:16px;transition:background .18s;
+    }
+    .geo-btn:hover { background:var(--teal-dk); }
+</style>
+}
+
+<div class="page-hero">
+    <h1><i class="fas fa-route"></i> Nasıl Giderim?</h1>
+    <p>Başlangıç ve varış durağını seçin, size en uygun hattı bulalım</p>
+</div>
+<div class="breadcrumb">
+    <div class="breadcrumb-inner">
+        <a asp-controller="Home" asp-action="Index">Anasayfa</a>
+        <i class="fas fa-chevron-right"></i>
+        <span>Nasıl Giderim?</span>
+    </div>
+</div>
+
+<div class="inner-wrap">
+
+    <div style="background:#fff;border:1px solid var(--bd);border-radius:var(--radius);padding:24px;margin-bottom:24px;">
+        <div style="font-size:15px;font-weight:600;color:var(--navy);margin-bottom:16px;">Rota Planlayın</div>
+
+        <button type="button" class="geo-btn" onclick="geolocateUser()">
+            <i class="fas fa-location-arrow"></i> Konumumu Bul
+        </button>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:flex-end;">
+            <div>
+                <label style="display:block;font-size:12px;font-weight:500;color:var(--muted);margin-bottom:6px;">Nereden?</label>
+                <select id="fromStop" style="width:100%;padding:11px 14px;font-size:14px;border:1px solid var(--bd);border-radius:8px;background:#fff;font-family:inherit;outline:none;">
+                    <option value="">Başlangıç Durağı Seçin</option>
+                </select>
+            </div>
+            <div>
+                <label style="display:block;font-size:12px;font-weight:500;color:var(--muted);margin-bottom:6px;">Nereye?</label>
+                <select id="toStop" style="width:100%;padding:11px 14px;font-size:14px;border:1px solid var(--bd);border-radius:8px;background:#fff;font-family:inherit;outline:none;">
+                    <option value="">Varış Durağı Seçin</option>
+                </select>
+            </div>
+            <button onclick="findRoute()" class="btn-sm btn-navy" style="padding:11px 22px;font-size:14px;border-radius:8px;">
+                <i class="fas fa-search"></i> Rota Bul
+            </button>
+        </div>
+    </div>
+
+    <div class="ng-grid">
+        <div id="results">
+            <div class="no-results">
+                <i class="fas fa-route"></i>
+                <p>Başlangıç ve varış durağınızı seçerek uygun hatları listeleyin.</p>
+            </div>
+        </div>
+        <div>
+            <div id="map"></div>
+        </div>
+    </div>
+
+</div>
+
+@section Scripts {
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script src="https://unpkg.com/leaflet-routing-machine@latest/dist/leaflet-routing-machine.js"></script>
+<script>
+    var map = null, routeControl = null, mapMarkers = [], stopsMap = new Map(), userLocation = null, userMarker = null;
+
+    function normCoord(coord) {
+        var n = parseFloat(coord);
+        if (isNaN(n)) return coord;
+        if (Math.abs(n) > 90) {
+            var s = Math.abs(n).toString().replace('.','');
+            n = (n < 0 ? -1 : 1) * parseFloat(s.substring(0,2) + '.' + s.substring(2));
+        }
+        return n;
+    }
+
+    async function loadStops() {
+        try {
+            var r = await fetch('/Home/GetStops');
+            var stops = await r.json();
+            var fromSel = document.getElementById('fromStop');
+            var toSel   = document.getElementById('toStop');
+            stops.forEach(function(stop) {
+                fromSel.add(new Option(stop.ad, stop.id));
+                toSel.add(new Option(stop.ad, stop.id));
+                stopsMap.set(stop.id.toString(), { lat: normCoord(stop.enlem), lng: normCoord(stop.boylam), ad: stop.ad });
+            });
+        } catch(e) { console.error('Duraklar yüklenemedi:', e); }
+    }
+
+    function initMap() {
+        if (!map) {
+            document.getElementById('map').style.display = 'block';
+            map = L.map('map').setView([40.7569, 30.3783], 12);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom:19, attribution:'© OpenStreetMap' }).addTo(map);
+        }
+    }
+
+    function clearMap() {
+        if (routeControl) { map.removeControl(routeControl); routeControl = null; }
+        mapMarkers.forEach(function(m){ map.removeLayer(m); });
+        mapMarkers = [];
+    }
+
+    function geolocateUser() {
+        if (!navigator.geolocation) { alert('Tarayıcınız konum servisini desteklemiyor.'); return; }
+        var btn = document.querySelector('.geo-btn');
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Aranıyor…';
+        navigator.geolocation.getCurrentPosition(
+            function(pos) {
+                btn.innerHTML = '<i class="fas fa-location-arrow"></i> Konumumu Bul';
+                userLocation = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+                initMap();
+                if (userMarker) map.removeLayer(userMarker);
+                userMarker = L.marker([userLocation.lat, userLocation.lng]).addTo(map).bindPopup('<b>Buradasınız</b>').openPopup();
+                map.setView([userLocation.lat, userLocation.lng], 14);
+                if (stopsMap.size > 0) {
+                    var closestId = null, minDist = Infinity;
+                    stopsMap.forEach(function(stop, id) {
+                        var d = map.distance([userLocation.lat, userLocation.lng], [stop.lat, stop.lng]);
+                        if (d < minDist) { minDist = d; closestId = id; }
+                    });
+                    if (closestId) {
+                        document.getElementById('fromStop').value = closestId;
+                        alert('En yakın durak: ' + stopsMap.get(closestId).ad + '\n(Mesafe: ' + Math.round(minDist) + ' m)');
+                    }
+                }
+            },
+            function() {
+                btn.innerHTML = '<i class="fas fa-location-arrow"></i> Konumumu Bul';
+                alert('Konum alınamadı. Tarayıcı izinlerini kontrol edin.');
+            }
+        );
+    }
+
+    async function findRoute() {
+        var fromId = document.getElementById('fromStop').value;
+        var toId   = document.getElementById('toStop').value;
+        var resultsDiv = document.getElementById('results');
+        if (!fromId || !toId) { alert('Lütfen başlangıç ve varış duraklarını seçin.'); return; }
+
+        resultsDiv.innerHTML = '<div style="text-align:center;padding:40px;"><i class="fas fa-spinner fa-spin fa-2x" style="color:var(--teal);"></i><p style="margin-top:10px;color:var(--muted);">Rotalar aranıyor…</p></div>';
+
+        try {
+            var r = await fetch('/Home/FindRoute?fromStopId=' + fromId + '&toStopId=' + toId);
+            var data = await r.json();
+
+            if (data.length === 0) {
+                resultsDiv.innerHTML = '<div class="no-results"><i class="fas fa-exclamation-triangle"></i><p>Bu iki durak arasında doğrudan ulaşım sağlayan hat bulunamadı.</p></div>';
+                return;
+            }
+
+            var html = '<div class="results-header">Size En Uygun Hatlar</div>';
+            data.forEach(function(item) {
+                html += '<div class="route-item"><div class="route-left"><div class="line-number-box">' + item.lineName.split(' ')[0] + '</div><div class="route-text"><h3>' + item.lineName + '</h3><p>' + item.routeInfo + '</p></div></div><a href="/Home/OtobusSaatleri" class="view-times-btn"><i class="fas fa-clock"></i> Sefer Saatleri</a></div>';
+            });
+            resultsDiv.innerHTML = html;
+
+            initMap(); clearMap();
+            var startStop = stopsMap.get(fromId), endStop = stopsMap.get(toId);
+            if (startStop && endStop) {
+                var waypoints = [];
+                if (userLocation) waypoints.push(L.latLng(userLocation.lat, userLocation.lng));
+                if (data[0].waypoints && data[0].waypoints.length > 0) {
+                    data[0].waypoints.forEach(function(wp){ waypoints.push(L.latLng(normCoord(wp.lat), normCoord(wp.lng))); });
+                } else {
+                    waypoints.push(L.latLng(startStop.lat, startStop.lng));
+                    waypoints.push(L.latLng(endStop.lat, endStop.lng));
+                }
+                var gIcon = new L.Icon({ iconUrl:'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-green.png', shadowUrl:'https://cdnjs.cloudflare.com/ajax/libs/leaflet/0.7.7/images/marker-shadow.png', iconSize:[25,41], iconAnchor:[12,41] });
+                var rIcon = new L.Icon({ iconUrl:'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-red.png', shadowUrl:'https://cdnjs.cloudflare.com/ajax/libs/leaflet/0.7.7/images/marker-shadow.png', iconSize:[25,41], iconAnchor:[12,41] });
+                mapMarkers.push(L.marker([startStop.lat,startStop.lng],{icon:gIcon}).bindPopup('<b>Başlangıç:</b> '+startStop.ad).addTo(map));
+                mapMarkers.push(L.marker([endStop.lat,endStop.lng],{icon:rIcon}).bindPopup('<b>Varış:</b> '+endStop.ad).addTo(map));
+                map.fitBounds(L.latLngBounds(waypoints), { padding:[50,50] });
+                routeControl = L.Routing.control({ waypoints:waypoints, routeWhileDragging:false, addWaypoints:false, show:false, createMarker:function(){return null;} }).on('routingerror',function(e){console.warn('Rota çizim hatası:',e.error);}).addTo(map);
+            }
+        } catch(e) {
+            resultsDiv.innerHTML = '<div class="no-results"><i class="fas fa-exclamation-circle"></i><p>Bir hata oluştu. Lütfen tekrar deneyin.</p></div>';
+            console.error(e);
+        }
+    }
+
+    loadStops();
+</script>
+}

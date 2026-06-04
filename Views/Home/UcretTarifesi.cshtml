@@ -1,0 +1,65 @@
+@model IEnumerable<uluşaım_sitesi.Models.Ucret>
+@{
+    ViewData["Title"] = "Ücret Tarifesi";
+}
+
+<div class="page-hero">
+    <h1><i class="fas fa-tags"></i> Ücret Tarifesi</h1>
+    <p>Güncel hat ve güzergah ücretleri</p>
+</div>
+<div class="breadcrumb">
+    <div class="breadcrumb-inner">
+        <a asp-controller="Home" asp-action="Index">Anasayfa</a>
+        <i class="fas fa-chevron-right"></i>
+        <span>Ücret Tarifesi</span>
+    </div>
+</div>
+
+<div class="inner-wrap">
+    <div style="max-width:820px;">
+        <div class="sec-head">
+            <h2>Hat / Güzergah Ücretleri</h2>
+        </div>
+        <div class="ucret-table-wrap">
+            <table class="ucret-table">
+                <thead>
+                    <tr>
+                        <th><i class="fas fa-route"></i> Hat / Güzergah</th>
+                        <th><i class="fas fa-user"></i> Sivil</th>
+                        <th><i class="fas fa-user-graduate"></i> Öğrenci</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model != null && Model.Any())
+                    {
+                        foreach (var item in Model)
+                        {
+                            <tr>
+                                <td>@item.HatAdi</td>
+                                <td><strong>@item.SivilFiyat.ToString("N2") ₺</strong></td>
+                                <td><strong style="color:var(--teal);">@item.OgrenciFiyat.ToString("N2") ₺</strong></td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="3" style="text-align:center;padding:48px;color:var(--muted);">
+                                <i class="fas fa-tags" style="font-size:32px;display:block;margin-bottom:12px;color:#d1d5db;"></i>
+                                Henüz ücret tarifesi eklenmemiş.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div style="display:flex;gap:12px;align-items:flex-start;background:var(--teal-lt);border:1px solid #9FE1CB;border-radius:var(--radius);padding:16px 18px;margin-top:16px;">
+            <i class="fas fa-info-circle" style="color:var(--teal-dk);margin-top:2px;flex-shrink:0;"></i>
+            <div style="font-size:13px;color:var(--teal-dk);line-height:1.6;">
+                Ücretler KDV dahildir. Kart 54 ile yapılan ödemelerde indirimli tarife uygulanmaktadır.
+                Daha fazla bilgi için <a asp-controller="Home" asp-action="Iletisim" style="font-weight:600;color:var(--teal-dk);text-decoration:underline;">bize ulaşın</a>.
+            </div>
+        </div>
+    </div>
+</div>

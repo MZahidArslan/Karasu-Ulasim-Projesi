@@ -1,0 +1,32 @@
+@model List<uluşaım_sitesi.Models.Duyuru>
+@{
+    ViewData["Title"] = "Tüm Duyurular";
+}
+
+<section class="page-hero">
+    <h1>Tüm Duyurular</h1>
+    <p>Önemli bilgilendirmeler ve sefer değişiklikleri.</p>
+</section>
+
+<div class="inner-wrap">
+    <div class="ann-card" style="max-width: 800px; margin: 0 auto;">
+        @foreach (var d in Model)
+        {
+            <div class="ann-item haber-trigger" 
+                 style="padding: 20px 0; cursor: pointer;"
+                 data-title="@d.Baslik"
+                 data-date="@d.Tarih.ToString("dd.MM.yyyy")"
+                 data-content="@d.Icerik">
+                
+                <div class="ann-date">
+                    <div class="ann-day">@d.Tarih.Day</div>
+                    <div class="ann-mon">@d.Tarih.ToString("MMM").ToUpper()</div>
+                </div>
+                <div class="ann-text" style="font-size: 14px;">
+                    <strong style="font-size: 16px; color: var(--navy); display: block; margin-bottom: 5px;">@d.Baslik</strong>
+                    @d.Icerik
+                </div>
+            </div>
+        }
+    </div>
+</div>

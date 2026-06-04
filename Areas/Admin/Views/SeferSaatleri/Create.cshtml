@@ -1,0 +1,54 @@
+@model uluşaım_sitesi.Models.HatSeferSaatleri
+
+@{
+    ViewData["Title"] = "Yeni Tarife Ekle";
+    var hat = ViewBag.Hat as uluşaım_sitesi.Models.Hat;
+}
+
+<h4>@hat?.Ad - Yeni Kalkış Tarifesi</h4>
+<hr />
+<div class="row">
+    <div class="col-md-8">
+        <form asp-action="Create">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <input type="hidden" asp-for="HatId" />
+            
+            <div class="form-group mb-3">
+                <label asp-for="KalkisNoktasi" class="control-label fw-bold"></label>
+                <input asp-for="KalkisNoktasi" class="form-control" placeholder="Örn: Terminal Kalkış" />
+                <span asp-validation-for="KalkisNoktasi" class="text-danger"></span>
+            </div>
+
+            <div class="alert alert-warning py-2">
+                <small>Saatleri aralarına virgül, tire veya boşluk koyarak yazabilirsiniz. Örn: <b>06:00, 07:15, 08:30</b></small>
+            </div>
+
+            <div class="form-group mb-3">
+                <label asp-for="HaftaIci" class="control-label"></label>
+                <textarea asp-for="HaftaIci" class="form-control" rows="2"></textarea>
+                <span asp-validation-for="HaftaIci" class="text-danger"></span>
+            </div>
+            <div class="form-group mb-3">
+                <label asp-for="Cumartesi" class="control-label"></label>
+                <textarea asp-for="Cumartesi" class="form-control" rows="2"></textarea>
+                <span asp-validation-for="Cumartesi" class="text-danger"></span>
+            </div>
+            <div class="form-group mb-3">
+                <label asp-for="Pazar" class="control-label"></label>
+                <textarea asp-for="Pazar" class="form-control" rows="2"></textarea>
+                <span asp-validation-for="Pazar" class="text-danger"></span>
+            </div>
+            
+             <div class="form-group mb-3">
+                <label asp-for="SiraNo" class="control-label"></label>
+                <input asp-for="SiraNo" class="form-control" />
+                <span asp-validation-for="SiraNo" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <input type="submit" value="Ekle" class="btn btn-primary" />
+                <a asp-action="Index" asp-route-hatId="@Model.HatId" class="btn btn-secondary">İptal</a>
+            </div>
+        </form>
+    </div>
+</div>

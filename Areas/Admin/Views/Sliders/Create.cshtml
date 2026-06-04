@@ -1,0 +1,34 @@
+@model uluşaım_sitesi.Models.Slider
+
+@{
+    ViewData["Title"] = "Slider Ekle";
+}
+
+<h1>Yeni Slider Resmi Ekle</h1>
+
+<hr />
+<div class="row">
+    <div class="col-md-8">
+        <form asp-action="Create" enctype="multipart/form-data">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+             <div class="form-group mb-3">
+                <label asp-for="Baslik" class="control-label"></label>
+                <input asp-for="Baslik" class="form-control" />
+                <span asp-validation-for="Baslik" class="text-danger"></span>
+            </div>
+             <div class="form-group mb-3">
+                <label class="control-label">Resim Yükle</label>
+                <input type="file" name="resimDosyasi" class="form-control" required/>
+            </div>
+            <div class="form-group mb-3">
+                <label asp-for="SiraNo" class="control-label"></label>
+                <input asp-for="SiraNo" class="form-control" value="0"/>
+                <span asp-validation-for="SiraNo" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <input type="submit" value="Kaydet" class="btn btn-primary" />
+                <a asp-action="Index" class="btn btn-secondary">İptal</a>
+            </div>
+        </form>
+    </div>
+</div>

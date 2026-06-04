@@ -1,0 +1,31 @@
+@model uluşaım_sitesi.Models.HatSeferSaatleri
+
+@{
+    ViewData["Title"] = "Sil";
+}
+
+<h3>Bu tarifeyi silmek istediğinize emin misiniz?</h3>
+<div>
+    <h4>@Model.KalkisNoktasi</h4>
+    <hr />
+    <dl class="row">
+        <dt class = "col-sm-2">
+            @Html.DisplayNameFor(model => model.KalkisNoktasi)
+        </dt>
+        <dd class = "col-sm-10">
+            @Html.DisplayFor(model => model.KalkisNoktasi)
+        </dd>
+        <dt class = "col-sm-2">
+            @Html.DisplayNameFor(model => model.HaftaIci)
+        </dt>
+        <dd class = "col-sm-10">
+            @Html.DisplayFor(model => model.HaftaIci)
+        </dd>
+    </dl>
+    
+    <form asp-action="Delete">
+        <input type="hidden" asp-for="Id" />
+        <input type="submit" value="Sil" class="btn btn-danger" /> 
+        <a asp-action="Index" asp-route-hatId="@Model.HatId" class="btn btn-secondary">İptal</a>
+    </form>
+</div>

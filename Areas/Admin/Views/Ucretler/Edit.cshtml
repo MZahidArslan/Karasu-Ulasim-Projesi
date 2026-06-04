@@ -1,0 +1,36 @@
+@model uluşaım_sitesi.Models.Ucret
+
+@{
+    ViewData["Title"] = "Ücret Düzenle";
+}
+
+<h1>Ücret Düzenle</h1>
+
+<hr />
+<div class="row">
+    <div class="col-md-8">
+        <form asp-action="Edit">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <input type="hidden" asp-for="Id" />
+             <div class="form-group mb-3">
+                <label asp-for="HatAdi" class="control-label"></label>
+                <input asp-for="HatAdi" class="form-control" />
+                <span asp-validation-for="HatAdi" class="text-danger"></span>
+            </div>
+            <div class="form-group mb-3">
+                <label asp-for="SivilFiyat" class="control-label"></label>
+                <input asp-for="SivilFiyat" class="form-control" />
+                <span asp-validation-for="SivilFiyat" class="text-danger"></span>
+            </div>
+             <div class="form-group mb-3">
+                <label asp-for="OgrenciFiyat" class="control-label"></label>
+                <input asp-for="OgrenciFiyat" class="form-control" />
+                <span asp-validation-for="OgrenciFiyat" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <input type="submit" value="Güncelle" class="btn btn-primary" />
+                <a asp-action="Index" class="btn btn-secondary">İptal</a>
+            </div>
+        </form>
+    </div>
+</div>

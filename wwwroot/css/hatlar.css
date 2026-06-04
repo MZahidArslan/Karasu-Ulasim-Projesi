@@ -1,0 +1,155 @@
+/* Main Container */
+.seferler-kapsayıcı {
+    width: 75%; /* Reduced width to fit next to sidebar */
+    margin: 50px auto 50px 250px; /* Left margin to clear sidebar, reduced top margin */
+    min-height: 100vh;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* Title Section */
+.seferler-baslık {
+    margin-bottom: 30px;
+    padding-bottom: 10px;
+}
+
+.seferler-baslık h1 {
+    color: #026aac;
+    font-size: 2.2rem; /* Slightly smaller for elegance */
+    font-weight: 300; /* Lighter font weight */
+    text-align: left; 
+}
+
+/* Item Container */
+.sefer-kutu {
+    background-color: #fff;
+    border-radius: 8px; /* Slightly less rounded */
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04); /* Softer shadow */
+    margin-bottom: 20px;
+    overflow: hidden;
+    border: 1px solid #f0f0f0; /* Very light border */
+    transition: all 0.2s ease;
+}
+
+.sefer-kutu:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+}
+
+/* Item Header */
+.sefer-baslık-kutu {
+    padding: 15px 25px; /* Reduced padding for "thinner" look */
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: #fff; /* White instead of grey for cleaner look */
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.sefer-baslık-kutu h2 {
+    margin: 0;
+    color: #444;
+    font-size: 1.3rem; /* Slightly smaller */
+    font-weight: 500;
+}
+
+/* Buttons */
+.butonlar {
+    display: flex;
+    gap: 15px;
+}
+
+.güzergah, .saatler {
+    padding: 10px 20px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+    border: none;
+    display: inline-block;
+}
+
+.güzergah {
+    background-color: #026aac;
+    color: white;
+}
+
+.güzergah:hover {
+    background-color: #02558a;
+}
+
+.saatler {
+    background-color: white;
+    color: #026aac;
+    border: 2px solid #026aac;
+}
+
+.saatler:hover {
+    background-color: #026aac;
+    color: white;
+}
+
+/* Detail Section */
+.guzergah-detay {
+    background-color: white;
+    padding: 25px !important; /* Override inline styles if any */
+    color: #555;
+    line-height: 1.6;
+    font-size: 1.1rem;
+}
+
+.durak-listesi {
+    list-style: none; /* Remove default bullets */
+    padding: 0;
+    margin: 0;
+}
+
+.durak-listesi li {
+    padding: 8px 0;
+    border-bottom: 1px dashed #eee; /* Divider between stops */
+    display: flex;
+    align-items: center;
+}
+
+.durak-listesi li:last-child {
+    border-bottom: none;
+}
+
+/* TABLET (601-1024px) */
+@media screen and (min-width: 601px) and (max-width: 1024px) {
+    .seferler-kapsayıcı {
+        width: 90%;
+        margin: 30px auto;
+    }
+    
+    .sefer-baslık-kutu {
+        flex-direction: row;
+        gap: 20px;
+    }
+}
+
+/* MOBILE (≤600px) */
+@media screen and (max-width: 600px) {
+    .seferler-kapsayıcı {
+        width: 95%;
+        margin: 20px auto;
+    }
+    
+    .sefer-baslık-kutu {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 15px;
+    }
+    
+    .butonlar {
+        width: 100%;
+        justify-content: space-between;
+    }
+    
+    .güzergah, .saatler {
+        flex: 1;
+        text-align: center;
+        padding: 10px 5px;
+        font-size: 0.9rem;
+    }
+}

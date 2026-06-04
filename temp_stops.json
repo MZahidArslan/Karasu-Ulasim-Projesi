@@ -1,0 +1,82 @@
+﻿{
+    "value":  [
+                  {
+                      "id":  2,
+                      "ad":  "otobüs terminali",
+                      "enlem":  41095739,
+                      "boylam":  30687669,
+                      "siraNo":  0
+                  },
+                  {
+                      "id":  4,
+                      "ad":  "hastane durağı ",
+                      "enlem":  41089596,
+                      "boylam":  30736881,
+                      "siraNo":  0
+                  },
+                  {
+                      "id":  5,
+                      "ad":  "belediye durağı",
+                      "enlem":  41094398,
+                      "boylam":  30690071,
+                      "siraNo":  0
+                  },
+                  {
+                      "id":  6,
+                      "ad":  "617 sokak durağı",
+                      "enlem":  41093997,
+                      "boylam":  30692678,
+                      "siraNo":  0
+                  },
+                  {
+                      "id":  7,
+                      "ad":  "defacto durağı",
+                      "enlem":  4109592179468028,
+                      "boylam":  30692542330089504,
+                      "siraNo":  0
+                  },
+                  {
+                      "id":  8,
+                      "ad":  "dere durağı",
+                      "enlem":  41099424,
+                      "boylam":  30692585,
+                      "siraNo":  0
+                  },
+                  {
+                      "id":  9,
+                      "ad":  "dörtyol durağı",
+                      "enlem":  41104832,
+                      "boylam":  30693343,
+                      "siraNo":  0
+                  },
+                  {
+                      "id":  10,
+                      "ad":  "cami durağı",
+                      "enlem":  41098646,
+                      "boylam":  30708387,
+                      "siraNo":  0
+                  },
+                  {
+                      "id":  11,
+                      "ad":  "toki durağı",
+                      "enlem":  41095315,
+                      "boylam":  30716572,
+                      "siraNo":  0
+                  },
+                  {
+                      "id":  12,
+                      "ad":  "kolej durağı",
+                      "enlem":  41089556,
+                      "boylam":  30730618,
+                      "siraNo":  0
+                  },
+                  {
+                      "id":  13,
+                      "ad":  "son durak",
+                      "enlem":  41089379,
+                      "boylam":  30738270,
+                      "siraNo":  0
+                  }
+              ],
+    "Count":  11
+}

@@ -1,0 +1,366 @@
+@model dynamic
+@{
+    ViewData["Title"] = "Anasayfa";
+    var sliders   = ViewBag.Sliders   as List<uluşaım_sitesi.Models.Slider>;
+    var duyurular = ViewBag.Duyurular as List<uluşaım_sitesi.Models.Duyuru>;
+    var haberler  = ViewBag.Haberler  as List<uluşaım_sitesi.Models.Haber>;
+}
+
+<!-- ── HERO SLIDER ── -->
+<div class="hero-section">
+
+    <div id="heroSlides">
+        @if (sliders != null && sliders.Any())
+        {
+            int i = 0;
+            foreach (var slide in sliders)
+            {
+                <div class="hero-slide @(i == 0 ? "active" : "")"
+                     style="background-image:url('@slide.ResimYolu')"></div>
+                i++;
+            }
+        }
+        else
+        {
+            <div class="hero-slide active" style="background-image:url('/img/acarlarlongozu.jpg')"></div>
+            <div class="hero-slide" style="background-image:url('/img/akçakoca.jpg')"></div>
+        }
+    </div>
+
+    <div class="hero-overlay-left"></div>
+    <div class="hero-fade-bottom"></div>
+
+    <div class="hero-content">
+        <div class="hero-eyebrow">Karasu, Sakarya</div>
+        <h1 class="hero-title">Yolda Güven,<br><span>Ulaşımda Hız.</span></h1>
+        <p class="hero-desc">Otobüsünü canlı takip et, güzergahını bul, zamanında ulaş.</p>
+        <div class="hero-btns">
+            <a asp-controller="Home" asp-action="NasilGiderim" class="hbtn hbtn-solid">
+                <i class="fas fa-map-marked-alt"></i> Güzergah Bul
+            </a>
+            <a asp-controller="Home" asp-action="OtobusumNerede" class="hbtn hbtn-ghost">
+                <i class="fas fa-map-marker-alt"></i> Otobüsüm Nerede?
+            </a>
+        </div>
+    </div>
+
+    <div class="hero-dots" id="heroDots">
+        @{
+            int dc = (sliders != null && sliders.Any()) ? sliders.Count : 2;
+            for (int di = 0; di < dc; di++)
+            {
+                <button class="hero-dot @(di == 0 ? "active" : "")" data-index="@di"></button>
+            }
+        }
+    </div>
+
+</div>
+
+<!-- ── HIZLI ERİŞİM — hero ile sayfa arası ── -->
+<div class="quick-section">
+    <div class="quick-grid">
+        <a asp-controller="Home" asp-action="OtobusSaatleri" class="quick-card">
+            <div class="qc-icon qc-green"><i class="fas fa-bus"></i></div>
+            <div class="qc-name">Özel Halk Otobüsü</div>
+            <div class="qc-desc">Ulaşım saatleri</div>
+            <div class="qc-arr">Detaylar →</div>
+        </a>
+        <a asp-controller="Home" asp-action="UcretTarifesi" class="quick-card">
+            <div class="qc-icon qc-blue"><i class="fas fa-shuttle-van"></i></div>
+            <div class="qc-name">Minibüs</div>
+            <div class="qc-desc">Ücret tarifesi</div>
+            <div class="qc-arr">Detaylar →</div>
+        </a>
+        <a href="~/pdf/onlineyukleme.pdf" target="_blank" class="quick-card">
+            <div class="qc-icon qc-amber"><i class="fas fa-credit-card"></i></div>
+            <div class="qc-name">Kart 54</div>
+            <div class="qc-desc">Bakiye yükleme rehberi</div>
+            <div class="qc-arr">Detaylar →</div>
+        </a>
+        <a href="~/pdf/toplutasimakurallari.pdf" target="_blank" class="quick-card">
+            <div class="qc-icon qc-purple"><i class="fas fa-clipboard-list"></i></div>
+            <div class="qc-name">Kullanım Kuralları</div>
+            <div class="qc-desc">Toplu taşıma kılavuzu</div>
+            <div class="qc-arr">Detaylar →</div>
+        </a>
+    </div>
+</div>
+
+<!-- ── ANA BODY ── -->
+<div class="home-body">
+
+    <!-- SOL: Haberler + Hizmetler -->
+    <div>
+        <<div class="sec-head">
+    <h2>Son Haberler</h2>
+    <a asp-controller="Home" asp-action="TumHaberler">Tümünü gör →</a>
+</div>
+        <div class="news-grid">
+            @if (haberler != null && haberler.Any())
+            {
+                foreach (var item in haberler.Take(3))
+                {
+                    <div class="news-card haber-trigger"
+                         data-title="@item.Baslik"
+                         data-date="@item.Tarih.ToString("dd.MM.yyyy")"
+                         data-image="@item.ResimYolu"
+                         data-content="@item.Icerik">
+                        <div class="news-thumb">
+                            @if (!string.IsNullOrEmpty(item.ResimYolu))
+                            {
+                                <img src="@item.ResimYolu" alt="@item.Baslik" />
+                            }
+                            else
+                            {
+                                <span style="font-size:38px;">🚌</span>
+                            }
+                        </div>
+                        <div class="news-body">
+                            <span class="news-cat">Haber</span>
+                            <div class="news-title">@item.Baslik</div>
+                            <div class="news-date">@item.Tarih.ToString("dd MMMM yyyy")</div>
+                        </div>
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="news-card">
+                    <div class="news-thumb" style="background:#E1F5EE;"><span style="font-size:38px;">🛣</span></div>
+                    <div class="news-body">
+                        <span class="news-cat">Güzergah</span>
+                        <div class="news-title">Sahil–Terminal hattı güzergah güncellemesi yapıldı</div>
+                        <div class="news-date">10 Nisan 2025</div>
+                    </div>
+                </div>
+                <div class="news-card">
+                    <div class="news-thumb" style="background:#EBF4FF;"><span style="font-size:38px;">💳</span></div>
+                    <div class="news-body">
+                        <span class="news-cat" style="background:#EBF4FF;color:#0C447C;">Kart 54</span>
+                        <div class="news-title">Online bakiye yükleme sistemi yenilendi</div>
+                        <div class="news-date">8 Nisan 2025</div>
+                    </div>
+                </div>
+                <div class="news-card">
+                    <div class="news-thumb" style="background:#FEF3E2;"><span style="font-size:38px;">🚌</span></div>
+                    <div class="news-body">
+                        <span class="news-cat" style="background:#FEF3E2;color:#633806;">Sefer</span>
+                        <div class="news-title">Bayram öncesi ek sefer takvimi açıklandı</div>
+                        <div class="news-date">5 Nisan 2025</div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <div class="sec-head" style="margin-top:4px;">
+            <h2>Hizmetler</h2>
+        </div>
+        <div class="service-grid">
+            <a asp-controller="Home" asp-action="OtobusSaatleri" class="service-card">
+                <img src="~/img/halkotobüsü.png" alt="Özel Halk" />
+                <div><div class="sc-name">Özel Halk Otobüsü</div><div class="sc-desc">Ulaşım Saatleri</div></div>
+                <i class="fas fa-chevron-right sc-arr"></i>
+            </a>
+            <a asp-controller="Home" asp-action="UcretTarifesi" class="service-card">
+                <img src="~/img/minibüsler.png" alt="Minibüs" />
+                <div><div class="sc-name">Minibüs</div><div class="sc-desc">Ücret Tarifesi</div></div>
+                <i class="fas fa-chevron-right sc-arr"></i>
+            </a>
+            <a href="~/pdf/onlineyukleme.pdf" target="_blank" class="service-card">
+                <img src="~/img/onlineyukleme.png" alt="Kart 54" />
+                <div><div class="sc-name">Kart 54</div><div class="sc-desc">Bakiye Yükleme Rehberi</div></div>
+                <i class="fas fa-chevron-right sc-arr"></i>
+            </a>
+            <a href="~/pdf/toplutasimakurallari.pdf" target="_blank" class="service-card">
+                <img src="~/img/kurallar.png" alt="Kurallar" />
+                <div><div class="sc-name">Kullanım Kuralları</div><div class="sc-desc">Toplu Taşıma Kılavuzu</div></div>
+                <i class="fas fa-chevron-right sc-arr"></i>
+            </a>
+        </div>
+    </div>
+
+    <!-- SAĞ: Sidebar -->
+    <div class="sidebar">
+
+        <!-- Hava durumu -->
+        <div class="weather-widget">
+            <div class="ww-loc"><i class="fas fa-map-marker-alt"></i> Karasu, Sakarya</div>
+            <div class="ww-main">
+                <div class="ww-icon">🌤</div>
+                <div>
+                    <div class="ww-temp">14°C</div>
+                    <div class="ww-desc">Az Bulutlu</div>
+                </div>
+            </div>
+            <div class="ww-row">
+                <div><div class="ww-val">72%</div><div class="ww-lbl">Nem</div></div>
+                <div><div class="ww-val">12 km/s</div><div class="ww-lbl">Rüzgar</div></div>
+                <div><div class="ww-val">9°C</div><div class="ww-lbl">Gece</div></div>
+            </div>
+        </div>
+
+        <!-- Duyurular -->
+        <div>
+            <div class="sec-head">
+    <h2>Duyurular</h2>
+    <a asp-controller="Home" asp-action="TumDuyurular">Tümü →</a>
+</div>
+            <div class="ann-card">
+                @if (duyurular != null && duyurular.Any())
+                {
+                    foreach (var d in duyurular.Take(4))
+                    {
+                        <div class="ann-item">
+                            <div class="ann-date">
+                                <div class="ann-day">@d.Tarih.Day</div>
+                                <div class="ann-mon">@d.Tarih.ToString("MMM").ToUpper()</div>
+                            </div>
+                            <div class="ann-text"><strong>@d.Baslik:</strong> @d.Icerik</div>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div class="ann-item">
+                        <div class="ann-date"><div class="ann-day">10</div><div class="ann-mon">NİS</div></div>
+                        <div class="ann-text"><strong>Kayıp Eşya:</strong> Hafta içi 09:00–17:00 arası Karasu Terminali'ne başvurun.</div>
+                    </div>
+                    <div class="ann-item">
+                        <div class="ann-date"><div class="ann-day">07</div><div class="ann-mon">NİS</div></div>
+                        <div class="ann-text">Minibüs ücret tarifesinde güncelleme yapılmıştır.</div>
+                    </div>
+                    <div class="ann-item">
+                        <div class="ann-date"><div class="ann-day">01</div><div class="ann-mon">NİS</div></div>
+                        <div class="ann-text">Nisan ayı sefer değişiklikleri yayınlandı.</div>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <!-- Hızlı erişim -->
+        <div>
+            <div class="sec-head"><h2>Hızlı Erişim</h2></div>
+            <div class="quick-links">
+                <a asp-controller="Home" asp-action="OtobusumNerede" class="ql-item">
+                    <div class="ql-icon qc-green"><i class="fas fa-map-marker-alt" style="color:#085041;"></i></div>
+                    Otobüsüm Nerede?
+                    <i class="fas fa-chevron-right ql-arr"></i>
+                </a>
+                <a asp-controller="Home" asp-action="NasilGiderim" class="ql-item">
+                    <div class="ql-icon qc-blue"><i class="fas fa-route" style="color:#185FA5;"></i></div>
+                    Nasıl Giderim?
+                    <i class="fas fa-chevron-right ql-arr"></i>
+                </a>
+                <a asp-controller="Home" asp-action="OtobusSaatleri" class="ql-item">
+                    <div class="ql-icon qc-amber"><i class="fas fa-clock" style="color:#92400E;"></i></div>
+                    Sefer Saatleri
+                    <i class="fas fa-chevron-right ql-arr"></i>
+                </a>
+                <a asp-controller="Home" asp-action="Hatlar" class="ql-item">
+                    <div class="ql-icon qc-purple"><i class="fas fa-bus" style="color:#4C1D95;"></i></div>
+                    Hat Listesi
+                    <i class="fas fa-chevron-right ql-arr"></i>
+                </a>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- HABER MODAL -->
+<div class="modal-overlay" id="haberModal">
+    <div class="modal-box">
+        <button class="modal-close" id="modalClose">&times;</button>
+        <img id="modalImg" class="modal-img" src="" alt="" style="display:none;" />
+        <div class="modal-title" id="modalTitle"></div>
+        <div class="modal-date"  id="modalDate"></div>
+        <div class="modal-text"  id="modalText"></div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+(function () {
+    // 1. HAVA DURUMU KISMI (Buraya ekledik)
+    async function getLiveWeather() {
+        const apiKey = "20306a336353bce8f9e4f5590f8293da"; 
+        const city = "Karasu";
+        const url = "https://api.openweathermap.org/data/2.5/weather?q=" + city + "&appid=" + apiKey + "&units=metric&lang=tr";
+
+        try {
+            const response = await fetch(url);
+            const data = await response.json();
+            if (response.ok) {
+                document.querySelector('.ww-temp').textContent = Math.round(data.main.temp) + "°C";
+                document.querySelector('.ww-desc').textContent = data.weather[0].description.toUpperCase();
+                const iconCode = data.weather[0].icon;
+               document.querySelector('.ww-icon').innerHTML = '<img src="https://openweathermap.org/img/wn/' + iconCode + '%402x.png" style="width:50px;" />';
+                const vals = document.querySelectorAll('.ww-val');
+                if(vals.length >= 2) {
+                    vals[0].textContent = data.main.humidity + "%";
+                    vals[1].textContent = Math.round(data.wind.speed * 3.6) + " km/s";
+                }
+            }
+        } catch (e) { console.error("Hava durumu hatası:", e); }
+    }
+    getLiveWeather();
+
+    // 2. SENİN MEVCUT SLIDER KODLARIN (Dokunmadık)
+    var slides = document.querySelectorAll('.hero-slide');
+    var dots   = document.querySelectorAll('.hero-dot');
+    var cur = 0;
+
+    function goSlide(n) {
+        slides[cur].classList.remove('active');
+        dots[cur].classList.remove('active');
+        cur = (n + slides.length) % slides.length;
+        slides[cur].classList.add('active');
+        dots[cur].classList.add('active');
+    }
+
+    dots.forEach(function (d) {
+        d.addEventListener('click', function () { goSlide(parseInt(this.dataset.index)); });
+    });
+
+    setInterval(function () { goSlide(cur + 1); }, 5500);
+
+    // 3. SENİN MEVCUT HABER MODAL KODLARIN (Dokunmadık)
+   // Bu kod tüm sayfalarda çalışır
+document.addEventListener('click', function (e) {
+    // Tıklanan eleman veya onun herhangi bir üst elemanı .haber-trigger sınıfına sahip mi?
+    const trigger = e.target.closest('.haber-trigger');
+    
+    if (trigger) {
+        document.getElementById('modalTitle').textContent = trigger.dataset.title || '';
+        document.getElementById('modalDate').textContent  = trigger.dataset.date  || '';
+        document.getElementById('modalText').textContent  = trigger.dataset.content || '';
+        
+        var img = document.getElementById('modalImg');
+        if (trigger.dataset.image) { 
+            img.src = trigger.dataset.image; 
+            img.style.display = 'block'; 
+        } else { 
+            img.style.display = 'none'; 
+        }
+        document.getElementById('haberModal').classList.add('open');
+    }
+});
+
+// Kapatma butonu için
+document.addEventListener('click', function (e) {
+    if (e.target.id === 'modalClose' || e.target.id === 'haberModal') {
+        document.getElementById('haberModal').classList.remove('open');
+    }
+});
+    document.getElementById('modalClose').addEventListener('click', function () {
+        document.getElementById('haberModal').classList.remove('open');
+    });
+
+    document.getElementById('haberModal').addEventListener('click', function (e) {
+        if (e.target === this) this.classList.remove('open');
+    });
+})();
+</script>
+}
+</script>
+}

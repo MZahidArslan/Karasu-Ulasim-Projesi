@@ -1,0 +1,102 @@
+.sıralama {
+  margin-left: 17%;
+}
+
+table {
+  display: inline-table;
+  margin: auto;
+  width: 80%;
+  height: 800px;
+  text-align: center;
+  border: solid 1px black;
+  background-color: #e2efda;
+  margin-top: 30px;
+  margin-bottom: 50px;
+  padding: 0;
+}
+caption {
+  background-color: #bdd7ee;
+  color: #00315c;
+  padding: 10px;
+  font-size: larger;
+  font-weight: bold;
+  border: 1px solid black;
+  border-bottom: none;
+}
+.tablo-basliklari {
+  background-color: #bdd7ee;
+  color: #00315c;
+ 
+  
+}
+
+
+
+.hafta-bolumleri {
+  background-color: #e2efda;
+  
+}
+
+#otobüssaatlerilinkler {
+  display: flex;
+  height: 20px;
+  margin-top: 15px;
+
+  a {
+    text-decoration: none;
+    color: #799cb8;
+    font-weight: bold;
+    font-style: italic;
+    font-size: 15px;
+  }
+}
+
+.tablo {
+  padding-left: 10%;
+}
+
+/* TABLET (601-1024px) */
+@media screen and (min-width: 601px) and (max-width: 1024px) {
+  .sıralama {
+    margin-left: 0;
+    padding: 20px;
+    width: 100%;
+  }
+  
+  .tablo {
+    padding-left: 0;
+    overflow-x: auto;
+  }
+  
+  table {
+    width: 100%;
+  }
+}
+
+/* MOBILE (≤600px) */
+@media screen and (max-width: 600px) {
+  .sıralama {
+    width: 100%;
+    padding: 10px;
+    margin-left: 0 !important;
+  }
+  
+  .tablo {
+    padding-left: 0;
+    overflow-x: auto;
+  }
+  
+  table {
+    width: 100%;
+    font-size: 0.8rem;
+    height: auto;
+  }
+  
+  caption {
+    font-size: 1.1rem;
+  }
+
+  #otobüssaatlerilinkler {
+    justify-content: center;
+  }
+}

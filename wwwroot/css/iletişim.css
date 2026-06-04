@@ -1,0 +1,230 @@
+.iletişim .çözüm_masası {
+  text-align: center;
+}
+
+.sidebar {
+  display: inline;
+}
+
+.sıralama {
+  display: flex;
+}
+
+#contact {
+  display: flex;
+
+  img {
+    margin-top: 200px;
+    border-radius: 60px;
+    width: 180px;
+    height: 180px;
+  }
+
+  div {
+    text-align: center;
+    margin: 20px;
+    padding-bottom: 500px;
+  }
+}
+
+.anasayfa_iletişim {
+  display: flex;
+  height: 20px;
+  margin-top: 15px;
+
+  a {
+    text-decoration: none;
+    color: #799cb8;
+    font-weight: bold;
+    font-style: italic;
+    font-size: 15px;
+  }
+}
+
+.sıralama {
+  margin-left: 17%;
+}
+
+.iletisim {
+  margin-top: 30px;
+  margin-bottom: 100px;
+  width: 100%;
+
+  h1, h3 {
+    width: 100%;
+    margin-bottom: 1rem;
+    color: #026aac;
+    font-size: 2.2rem;
+    font-weight: 300;
+    text-align: center;
+  }
+
+  .iletisim-form {
+    width: 100%;
+    max-width: 600px;
+    margin: 0 auto;
+    text-align: left;
+  }
+
+  input {
+    width: 100%;
+    height: 45px;
+    border-radius: 12px;
+    border: 2px solid #026aac;
+    font-family: inherit;
+    font-weight: 500;
+    text-indent: 15px;
+    transition: all 0.3s ease;
+    background-color: white;
+  }
+
+  input:focus {
+    outline: none;
+    border-color: #026aac;
+    box-shadow: 0 0 10px rgba(2, 106, 172, 0.15);
+  }
+
+  textarea {
+    width: 100%;
+    min-width: 100%;
+    height: 12rem;
+    max-width: 100%;
+    min-height: 10rem;
+    max-height: 25rem;
+    border-radius: 12px;
+    border: 2px solid #026aac;
+    font-family: inherit;
+    font-weight: 500;
+    padding: 15px;
+    transition: all 0.3s ease;
+    background-color: white;
+  }
+
+  textarea:focus {
+    outline: none;
+    border-color: #026aac;
+    box-shadow: 0 0 10px rgba(2, 106, 172, 0.15);
+  }
+
+  label {
+    font-size: 18px;
+    margin-top: 20px;
+    font-weight: bold;
+    font-family: inherit;
+    margin-bottom: 5px;
+    margin-top: 10px;
+    display: block;
+  }
+
+  button {
+    background-color: #026aac;
+    width: 100%;
+    height: 45px;
+    border-radius: 10px;
+    border: solid 3px #026aac;
+    color: white;
+    font-size: 20px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all ease 400ms;
+  }
+  button:hover {
+    background-color: #307fb0;
+    border: solid 3px #307fb0;
+  }
+}
+
+#iletişimlinkler {
+  display: flex;
+  height: 20px;
+  margin-top: 15px;
+  margin-left: 17%;
+
+  a {
+    text-decoration: none;
+    color: #799cb8;
+    font-weight: bold;
+    font-style: italic;
+    font-size: 15px;
+  }
+}
+
+/* RESPONSIVE DESIGN */
+@media screen and (max-width: 1024px) {
+  .sıralama {
+    margin-left: 0;
+    padding: 20px;
+    flex-direction: column;
+  }
+  
+  #iletişimlinkler {
+    margin-left: 20px;
+  }
+  
+  #contact {
+    flex-direction: column;
+    align-items: center;
+  }
+  
+  #contact div {
+    padding-bottom: 50px;
+  }
+  
+  .iletisim {
+    padding: 0 20px;
+  }
+  
+  .iletisim input, .iletisim button {
+    width: 100%;
+  }
+  
+  .iletisim textarea {
+    width: 100%;
+    max-width: 100%;
+  }
+}
+
+/* MOBILE (≤600px) */
+@media screen and (max-width: 600px) {
+  .iletisim h1 {
+    width: 100%;
+    font-size: 22px;
+  }
+  
+  .iletisim label {
+    font-size: 16px;
+  }
+  
+  #contact img {
+    margin-top: 30px;
+    width: 120px;
+    height: 120px;
+  }
+
+  .sıralama {
+    width: 100%;
+    margin-left: 0 !important;
+  }
+
+  #iletişimlinkler {
+    margin-left: 0 !important;
+    justify-content: center;
+    width: 100%;
+  }
+
+  .iletisim {
+    padding: 0 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .iletisim input, .iletisim button {
+    width: 100%;
+  }
+  
+  .iletisim textarea {
+    width: 100%;
+    max-width: 100%;
+  }
+}

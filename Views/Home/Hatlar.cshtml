@@ -1,0 +1,134 @@
+@model IEnumerable<uluşaım_sitesi.Models.Hat>
+@{
+    ViewData["Title"] = "Hatlar";
+}
+
+<div class="page-hero">
+    <h1><i class="fas fa-route"></i> Otobüs Hatları</h1>
+    <p>Tüm güzergahları ve durak bilgilerini inceleyin</p>
+</div>
+<div class="breadcrumb">
+    <div class="breadcrumb-inner">
+        <a asp-controller="Home" asp-action="Index">Anasayfa</a>
+        <i class="fas fa-chevron-right"></i>
+        <span>Hatlar</span>
+    </div>
+</div>
+
+<div class="inner-wrap">
+    @if (Model != null && Model.Any())
+    {
+        foreach (var hat in Model)
+        {
+            <div class="sec-box">
+                <div class="sec-box-head">
+                    <h2><i class="fas fa-bus"></i> @hat.Ad</h2>
+                    <div class="btn-line">
+                        <button class="btn-sm btn-teal" onclick="toggleGuzergah('gz-@hat.Id')">
+                            <i class="fas fa-map-signs"></i> Güzergah
+                        </button>
+                        <a asp-action="OtobusSaatleri" class="btn-sm btn-navy">
+                            <i class="fas fa-clock"></i> Sefer Saatleri
+                        </a>
+                    </div>
+                </div>
+                <div id="gz-@hat.Id" class="sec-box-body" style="display:none;">
+                   @{
+    // hat.HatDuraklar null ise boş liste oluşturarak hata almanı önleriz
+    var duraklar = hat.HatDuraklar ?? new List<uluşaım_sitesi.Models.HatDurak>();
+
+    var gidisDuraklar = duraklar
+        .Where(hd => hd.DonusMu == false) // ! yerine açıkça false yazalım
+        .Select(hd => hd.Durak)
+        .OrderBy(d => d.SiraNo)
+        .ToList();
+
+    var donusDuraklar = duraklar
+        .Where(hd => hd.DonusMu == true)
+        .Select(hd => hd.Durak)
+        .OrderBy(d => d.SiraNo)
+        .ToList();
+}
+                   <div class="yon-row">
+    <button class="yon-btn active" id="bg-@hat.Id" onclick="showDir('@hat.Id','gidis')">
+        <i class="fas fa-arrow-right"></i> Gidiş
+    </button>
+    <button class="yon-btn" id="bd-@hat.Id" onclick="showDir('@hat.Id','donus')">
+        <i class="fas fa-arrow-left"></i> Dönüş
+    </button>
+</div>
+                    <div id="gidis-@hat.Id" class="durak-adimlar">
+                        @if (gidisDuraklar != null)
+                        {
+                            for (int i = 0; i < gidisDuraklar.Count; i++)
+                            {
+                                if (i == 0)
+                                { <span class="durak-chip ilk">@gidisDuraklar[i].Ad</span> }
+                                else if (i == gidisDuraklar.Count - 1)
+                                { <span class="durak-ok">›</span><span class="durak-chip son">@gidisDuraklar[i].Ad</span> }
+                                else
+                                { <span class="durak-ok">›</span><span class="durak-chip">@gidisDuraklar[i].Ad</span> }
+                            }
+                        }
+                    </div>
+                    <div id="donus-@hat.Id" class="durak-adimlar" style="display:none;">
+                        @if (donusDuraklar != null)
+                        {
+                            for (int i = 0; i < donusDuraklar.Count; i++)
+                            {
+                                if (i == 0)
+                                { <span class="durak-chip ilk">@donusDuraklar[i].Ad</span> }
+                                else if (i == donusDuraklar.Count - 1)
+                                { <span class="durak-ok">›</span><span class="durak-chip son">@donusDuraklar[i].Ad</span> }
+                                else
+                                { <span class="durak-ok">›</span><span class="durak-chip">@donusDuraklar[i].Ad</span> }
+                            }
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    }
+    else
+    {
+        <div style="text-align:center;padding:64px 20px;background:#fff;border-radius:var(--radius);border:1px solid var(--bd);">
+            <i class="fas fa-bus" style="font-size:48px;color:#d1d5db;display:block;margin-bottom:14px;"></i>
+            <p style="color:var(--muted);font-size:15px;">Henüz hat bilgisi eklenmemiş.</p>
+        </div>
+    }
+</div>
+
+@section Scripts {
+<script>
+    function toggleGuzergah(id) {
+        var el = document.getElementById(id);
+        if (el) {
+            // display durumunu kontrol et
+            if (el.style.display === 'none' || el.style.display === '') {
+                el.style.display = 'block';
+            } else {
+                el.style.display = 'none';
+            }
+        }
+    }
+
+    function showDir(hatId, yon) {
+    var gidisPanel = document.getElementById('gidis-' + hatId);
+    var donusPanel = document.getElementById('donus-' + hatId);
+    var gidisBtn = document.getElementById('bg-' + hatId);
+    var donusBtn = document.getElementById('bd-' + hatId);
+
+    if (yon === 'gidis') {
+        if (gidisPanel) gidisPanel.setAttribute('style', 'display: flex !important');
+        if (donusPanel) donusPanel.setAttribute('style', 'display: none !important');
+        gidisBtn.classList.add('active');
+        donusBtn.classList.remove('active');
+    } else {
+        if (gidisPanel) gidisPanel.setAttribute('style', 'display: none !important');
+        if (donusPanel) donusPanel.setAttribute('style', 'display: flex !important');
+        gidisBtn.classList.remove('active');
+        donusBtn.classList.add('active');
+    }
+}
+</script>
+}   

@@ -1,0 +1,177 @@
+@{
+    ViewData["Title"] = "Duraklar";
+}
+
+<div class="page-hero">
+    <h1><i class="fas fa-map-pin"></i> Duraklar</h1>
+    <p>Durağı arayın, konumunu ve geçen hatları görün</p>
+</div>
+<div class="breadcrumb">
+    <div class="breadcrumb-inner">
+        <a asp-controller="Home" asp-action="Index">Anasayfa</a>
+        <i class="fas fa-chevron-right"></i>
+        <span>Duraklar</span>
+    </div>
+</div>
+
+<div class="inner-wrap">
+
+    <div style="max-width:640px;margin:0 auto 32px;">
+        <div style="position:relative;">
+            <i class="fas fa-search" style="position:absolute;left:16px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:15px;"></i>
+            <input type="text" id="durakSearch" placeholder="Durak adı yazın…" onkeyup="searchDurak()"
+                style="width:100%;padding:14px 16px 14px 44px;font-size:15px;border:1px solid var(--bd);border-radius:var(--radius);background:#fff;outline:none;font-family:inherit;" />
+        </div>
+        <ul id="durakList" style="list-style:none;background:#fff;border:1px solid var(--bd);border-radius:0 0 var(--radius) var(--radius);display:none;max-height:220px;overflow-y:auto;margin-top:-1px;"></ul>
+    </div>
+
+    <div id="durakDetay" style="display:none;">
+        <div style="background:#fff;border:1px solid var(--bd);border-radius:var(--radius);overflow:hidden;">
+
+            <div style="padding:18px 22px;border-bottom:1px solid var(--bd);display:flex;align-items:center;gap:12px;">
+                <div style="width:42px;height:42px;border-radius:10px;background:var(--teal-lt);display:flex;align-items:center;justify-content:center;font-size:18px;color:var(--teal-dk);flex-shrink:0;">
+                    <i class="fas fa-map-marker-alt"></i>
+                </div>
+                <div>
+                    <div id="secilenDurakAd" style="font-size:16px;font-weight:700;color:var(--navy);"></div>
+                    <div id="debugCoords" style="font-size:12px;color:var(--muted);margin-top:2px;"></div>
+                </div>
+                <a id="openMapLink" href="#" target="_blank" style="margin-left:auto;font-size:13px;color:var(--teal);display:flex;align-items:center;gap:6px;">
+                    <i class="fas fa-external-link-alt"></i> Haritada Aç
+                </a>
+            </div>
+
+            <div style="display:flex;border-bottom:1px solid var(--bd);">
+                <button class="dtab active" onclick="openTab('konum',this)">
+                    <i class="fas fa-map"></i> Konum
+                </button>
+                <button class="dtab" onclick="openTab('otobusler',this)">
+                    <i class="fas fa-bus"></i> Geçen Hatlar
+                </button>
+                <button class="dtab" onclick="openTab('anlik',this)">
+                    <i class="fas fa-satellite-dish"></i> Anlık Durum
+                </button>
+            </div>
+
+            <div id="konum" class="dtab-content active">
+                <div style="position:relative;padding-bottom:45%;height:0;overflow:hidden;">
+                    <iframe id="googleMapFrame" src="" style="position:absolute;inset:0;width:100%;height:100%;border:0;" allowfullscreen loading="lazy"></iframe>
+                </div>
+            </div>
+
+            <div id="otobusler" class="dtab-content" style="display:none;padding:20px;">
+                <ul id="busList" style="list-style:none;display:flex;flex-direction:column;gap:10px;"></ul>
+            </div>
+
+            <div id="anlik" class="dtab-content" style="display:none;padding:20px;">
+                <div id="liveBusStatus" style="color:var(--muted);font-size:14px;">Veri bekleniyor…</div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+@section Styles {
+<style>
+    .dtab {
+        flex:1; padding:13px 10px; border:none; background:none;
+        font-size:13px; font-weight:500; color:var(--muted);
+        cursor:pointer; border-bottom:2px solid transparent;
+        display:flex; align-items:center; justify-content:center; gap:7px;
+        transition:all .18s; font-family:inherit;
+    }
+    .dtab:hover { color:var(--navy); }
+    .dtab.active { color:var(--teal-dk); border-bottom-color:var(--teal); }
+    #durakList li {
+        padding:11px 16px; font-size:14px; color:var(--text);
+        border-bottom:1px solid #f5f5f5; cursor:pointer; transition:background .15s;
+    }
+    #durakList li:last-child { border-bottom:none; }
+    #durakList li:hover { background:var(--bg); }
+</style>
+}
+
+@section Scripts {
+<script>
+    var allStops = [];
+
+    document.addEventListener('DOMContentLoaded', function () {
+        fetch('/Home/GetStops?v=' + Date.now())
+            .then(function (r) { return r.json(); })
+            .then(function (d) { allStops = d; })
+            .catch(function (e) { console.error('Duraklar yüklenemedi:', e); });
+    });
+
+    function searchDurak() {
+        var q = document.getElementById('durakSearch').value.toLowerCase();
+        var list = document.getElementById('durakList');
+        list.innerHTML = '';
+        if (q.length < 2) { list.style.display = 'none'; return; }
+        var filtered = allStops.filter(function (s) { return (s.ad || '').toLowerCase().includes(q); });
+        if (filtered.length > 0) {
+            list.style.display = 'block';
+            filtered.forEach(function (stop) {
+                var li = document.createElement('li');
+                li.textContent = stop.ad;
+                li.onclick = function () { selectStop(stop); };
+                list.appendChild(li);
+            });
+        } else {
+            list.style.display = 'none';
+        }
+    }
+
+    function normCoord(v) {
+        var n = parseFloat(typeof v === 'string' ? v.replace(',', '.') : v);
+        if (isNaN(n)) return 0;
+        if (Math.abs(n) > 1000) {
+            var s = Math.abs(n).toString().replace('.', '');
+            n = (n < 0 ? -1 : 1) * parseFloat(s.substring(0, 2) + '.' + s.substring(2));
+        }
+        return n;
+    }
+
+    function selectStop(stop) {
+        document.getElementById('secilenDurakAd').textContent = stop.ad;
+        document.getElementById('durakDetay').style.display = 'block';
+        document.getElementById('durakList').style.display = 'none';
+        document.getElementById('durakSearch').value = stop.ad;
+        openTab('konum', document.querySelector('.dtab'));
+
+        var lat = normCoord(stop.enlem);
+        var lng = normCoord(stop.boylam);
+        if (!lat || !lng) { lat = 41.0; lng = 30.7; }
+
+        document.getElementById('debugCoords').textContent = lat.toFixed(6) + ', ' + lng.toFixed(6);
+        document.getElementById('openMapLink').href = 'https://www.google.com/maps/search/?api=1&query=' + lat + ',' + lng;
+        document.getElementById('googleMapFrame').src = 'https://maps.google.com/maps?q=' + lat + ',' + lng + '&hl=tr&z=17&output=embed';
+
+        fetch('/Home/GetStopDetails?id=' + stop.id + '&v=' + Date.now())
+            .then(function (r) { return r.json(); })
+            .then(function (data) {
+                var ul = document.getElementById('busList');
+                ul.innerHTML = '';
+                if (data.hatlar && data.hatlar.length > 0) {
+                    data.hatlar.forEach(function (hat) {
+                        var li = document.createElement('li');
+                        li.style.cssText = 'display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #f5f5f5;font-size:14px;';
+                        li.innerHTML = '<i class="fas fa-bus" style="color:var(--teal);width:16px;"></i>' + (hat.ad || 'Adsız') + (hat.guzergahBilgisi ? ' <span style="color:var(--muted);font-size:12px;">— ' + hat.guzergahBilgisi + '</span>' : '');
+                        ul.appendChild(li);
+                    });
+                } else {
+                    ul.innerHTML = '<li style="color:var(--muted);font-size:14px;">Bu duraktan geçen hat bilgisi bulunamadı.</li>';
+                }
+                document.getElementById('liveBusStatus').innerHTML = '<div style="display:flex;align-items:center;gap:10px;padding:10px;background:var(--teal-lt);border-radius:8px;"><i class="fas fa-bus" style="color:var(--teal-dk);"></i><span>Simülasyon modu — gerçek zamanlı veri bağlantısı için GPS cihazı gereklidir.</span></div>';
+            })
+            .catch(function (e) { console.error('Detay alınamadı:', e); });
+    }
+
+    function openTab(name, btn) {
+        document.querySelectorAll('.dtab-content').forEach(function (el) { el.style.display = 'none'; });
+        document.querySelectorAll('.dtab').forEach(function (el) { el.classList.remove('active'); });
+        var target = document.getElementById(name);
+        if (target) target.style.display = 'block';
+        if (btn) btn.classList.add('active');
+    }
+</script>
+}

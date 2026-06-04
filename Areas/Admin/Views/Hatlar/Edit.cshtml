@@ -1,0 +1,179 @@
+@model uluşaım_sitesi.Models.Hat
+
+@{
+    ViewData["Title"] = "Hat Düzenle";
+}
+
+<h1>Hat Düzenle</h1>
+
+<hr />
+<div class="row">
+    <div class="col-md-8">
+        <form asp-action="Edit">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <input type="hidden" asp-for="Id" />
+            <div class="form-group mb-3">
+                <label asp-for="Ad" class="control-label"></label>
+                <input asp-for="Ad" class="form-control" />
+                <span asp-validation-for="Ad" class="text-danger"></span>
+            </div>
+            <!-- Güzergah Bilgisi Kaldırıldı -->
+            <!-- <textarea asp-for="GuzergahBilgisi" class="form-control" rows="3"></textarea> -->
+            <input type="hidden" asp-for="GuzergahBilgisi" value="Gidiş/Dönüş" />
+
+            <div class="row">
+                <!-- GİDİŞ VE DÖNÜŞ YÖNLERİ (Solda ve Ortada) -->
+                <div class="col-md-8">
+                    <div class="row">
+                        <!-- GİDİŞ YÖNÜ -->
+                        <div class="col-md-6">
+                            <label class="control-label fw-bold text-primary mb-2">Gidiş Yönü Durakları (Merkez -> Son)</label>
+                            <input type="hidden" name="orderedDuraklarGidis" id="orderedDuraklarGidis" value="@(string.Join(",", ViewBag.SeciliDuraklarGidis ?? new List<int>()))" />
+                            <div id="list_gidis" class="list-group mb-4 shadow-sm" style="min-height: 100px; border: 1px dashed #ccc;">
+                                <!-- Dinamik olarak eklenecek -->
+                            </div>
+                        </div>
+
+                        <!-- DÖNÜŞ YÖNÜ -->
+                        <div class="col-md-6">
+                            <label class="control-label fw-bold text-danger mb-2">Dönüş Yönü Durakları (Son -> Merkez)</label>
+                            <input type="hidden" name="orderedDuraklarDonus" id="orderedDuraklarDonus" value="@(string.Join(",", ViewBag.SeciliDuraklarDonus ?? new List<int>()))" />
+                            <div id="list_donus" class="list-group mb-4 shadow-sm" style="min-height: 100px; border: 1px dashed #ccc;">
+                                <!-- Dinamik olarak eklenecek -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- DURAK ARAMA VE SEÇME (Sağda) -->
+                <div class="col-md-4">
+                    <div class="card shadow-sm">
+                        <div class="card-header bg-dark text-white">
+                            <h5 class="mb-0">Durak Ekle</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="input-group mb-3">
+                                <span class="input-group-text"><i class="bi bi-search"></i></span>
+                                <input type="text" id="stopSearch" class="form-control" placeholder="Durak ara..." onkeyup="filterStops()">
+                            </div>
+                            <div id="allStopsList" class="overflow-auto" style="max-height: 500px;">
+                                @{
+                                    var tumDuraklar = ViewBag.TumDuraklar as List<uluşaım_sitesi.Models.Durak>;
+                                }
+                                @if(tumDuraklar != null)
+                                {
+                                    @foreach (var durak in tumDuraklar)
+                                    {
+                                        <div class="stop-item d-flex justify-content-between align-items-center p-2 border-bottom" data-name="@durak.Ad.ToLower()">
+                                            <span class="small fw-bold">@durak.Ad</span>
+                                            <div class="btn-group btn-group-sm">
+                                                <button type="button" class="btn btn-outline-primary" onclick="addStop(@durak.Id, '@durak.Ad', 'gidis')" title="Gidişe Ekle">+</button>
+                                                <button type="button" class="btn btn-outline-danger" onclick="addStop(@durak.Id, '@durak.Ad', 'donus')" title="Dönüşe Ekle">+</button>
+                                            </div>
+                                        </div>
+                                    }
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group mt-4">
+                <input type="submit" value="Güncelle" class="btn btn-primary px-4" />
+                <a asp-action="Index" class="btn btn-secondary">İptal</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Tüm duraklar bilgisini bir JS objesinde tutalım (isimleri göstermek için)
+        const allStops = {
+            @{
+                var duraklarForScript = ViewBag.TumDuraklar as List<uluşaım_sitesi.Models.Durak>;
+                if(duraklarForScript != null) {
+                    foreach (var d in duraklarForScript) {
+                        @Html.Raw($"{d.Id}: '{d.Ad}',")
+                    }
+                }
+            }
+        };
+
+        let orders = {
+            gidis: document.getElementById('orderedDuraklarGidis').value ? document.getElementById('orderedDuraklarGidis').value.split(',').map(Number) : [],
+            donus: document.getElementById('orderedDuraklarDonus').value ? document.getElementById('orderedDuraklarDonus').value.split(',').map(Number) : []
+        };
+
+        // Sayfa yüklendiğinde mevcut listeleri doldur
+        document.addEventListener('DOMContentLoaded', function() {
+            renderList('gidis');
+            renderList('donus');
+        });
+
+        function filterStops() {
+            const query = document.getElementById('stopSearch').value.toLowerCase();
+            const items = document.querySelectorAll('.stop-item');
+            items.forEach(item => {
+                const name = item.getAttribute('data-name');
+                if (name.includes(query)) {
+                    item.classList.remove('d-none');
+                } else {
+                    item.classList.add('d-none');
+                }
+            });
+        }
+
+        function addStop(id, name, type) {
+            // Aynı durak zaten listede varsa ekleme (isteğe bağlı, kaldırılabilir)
+            if (orders[type].includes(id)) {
+                alert('Bu durak zaten bu yönde ekli.');
+                return;
+            }
+
+            orders[type].push(id);
+            updateHiddenInput(type);
+            renderList(type);
+        }
+
+        function removeStop(id, type) {
+            orders[type] = orders[type].filter(item => item !== id);
+            updateHiddenInput(type);
+            renderList(type);
+        }
+
+        function updateHiddenInput(type) {
+            const inputId = type === 'gidis' ? 'orderedDuraklarGidis' : 'orderedDuraklarDonus';
+            document.getElementById(inputId).value = orders[type].join(',');
+        }
+
+        function renderList(type) {
+            const listContainer = document.getElementById(`list_${type}`);
+            listContainer.innerHTML = '';
+            
+            const colorClass = type === 'gidis' ? 'primary' : 'danger';
+
+            orders[type].forEach((id, index) => {
+                const name = allStops[id] || 'Bilinmeyen Durak';
+                const div = document.createElement('div');
+                div.className = `list-group-item d-flex justify-content-between align-items-center list-group-item-action border-${colorClass}`;
+                div.innerHTML = `
+                    <div>
+                        <span class="badge bg-${colorClass} me-2">${index + 1}</span>
+                        <span class="fw-bold">${name}</span>
+                    </div>
+                    <button type="button" class="btn btn-link text-danger p-0" onclick="removeStop(${id}, '${type}')">
+                        <i class="bi bi-trash"></i> Kaldır
+                    </button>
+                `;
+                listContainer.appendChild(div);
+            });
+
+            if (orders[type].length === 0) {
+                listContainer.innerHTML = '<div class="text-center p-3 text-muted">Durak seçilmedi</div>';
+            }
+        }
+    </script>
+}
+

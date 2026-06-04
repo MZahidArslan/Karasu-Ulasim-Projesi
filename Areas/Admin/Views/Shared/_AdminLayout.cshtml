@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Admin Paneli</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    <style>
+        body {
+            display: flex;
+            min-height: 100vh;
+            flex-direction: column;
+        }
+        .admin-wrapper {
+            display: flex;
+            flex: 1;
+        }
+        .sidebar {
+            width: 250px;
+            background: #343a40;
+            color: white;
+            padding: 20px;
+        }
+        .sidebar a {
+            color: #ccc;
+            display: block;
+            padding: 10px;
+            text-decoration: none;
+        }
+        .sidebar a:hover {
+            color: white;
+            background: #495057;
+            border-radius: 5px;
+        }
+        .content {
+            flex: 1;
+            padding: 20px;
+            background: #f8f9fa;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-dark bg-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="#">Sakarya Ulaşım Admin</a>
+            <div class="d-flex">
+                 <a href="/" class="btn btn-outline-light btn-sm">Siteye Dön</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="admin-wrapper">
+        <div class="sidebar">
+            <h5 class="mb-3">Menü</h5>
+            <a asp-controller="Dashboard" asp-action="Index"><i class="fas fa-home me-2"></i> Dashboard</a>
+            <a asp-controller="Haberler" asp-action="Index"><i class="fas fa-newspaper me-2"></i> Haberler</a>
+            <a asp-controller="Duyurular" asp-action="Index"><i class="fas fa-bullhorn me-2"></i> Duyurular</a>
+            <a asp-controller="Hatlar" asp-action="Index"><i class="fas fa-bus me-2"></i> Hatlar</a>
+            <a asp-controller="Duraklar" asp-action="Index"><i class="fas fa-map-marker-alt me-2"></i> Duraklar</a>
+            <a asp-controller="Ucretler" asp-action="Index"><i class="fas fa-lira-sign me-2"></i> Ücretler</a>
+            <a asp-controller="Sliders" asp-action="Index"><i class="fas fa-images me-2"></i> Slider</a>
+            <hr />
+            <a asp-controller="Account" asp-action="Logout" class="text-danger"><i class="fas fa-sign-out-alt me-2"></i> Çıkış Yap</a>
+        </div>
+        <div class="content">
+            @RenderBody()
+        </div>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

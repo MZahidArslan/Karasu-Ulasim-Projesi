@@ -1,0 +1,180 @@
+/* -------------------------------------
+   OTOBÜSÜM NEREDE - MAIN LAYOUT
+------------------------------------- */
+.wrapper2 {
+    display: flex;
+    flex-direction: column;
+    margin-left: 12%; /* Desktop sidebar gap reduced */
+    padding: 20px;
+    min-height: 100vh;
+    background-color: #f4f6f8;
+    transition: all 0.3s ease;
+}
+
+/* -------------------------------------
+   UNIVERSAL BREADCRUMB (Matched with index.css)
+------------------------------------- */
+.breadcrumb-nav {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    margin-bottom: 25px;
+    font-size: 0.95rem;
+    color: #b2bec3;
+    width: 100%;
+}
+
+.breadcrumb-nav a {
+    color: #636e72;
+    text-decoration: none;
+    font-weight: 500;
+    transition: color 0.3s;
+}
+
+.breadcrumb-nav a:hover {
+    color: #026aac;
+}
+
+.breadcrumb-nav span.separator {
+    margin: 0 10px;
+    color: #b2bec3;
+}
+
+.breadcrumb-nav span.active-page {
+    color: #026aac;
+    font-weight: 600;
+}
+
+/* -------------------------------------
+   HAT LİSTESİ (HATLAR)
+------------------------------------- */
+.minibüshatları {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+    gap: 20px;
+    max-width: 1000px; /* Increased max-width */
+    margin: 20px auto; /* Centered horizontally */
+}
+
+.hat {
+    background: white;
+    border-radius: 20px;
+    padding: 25px 30px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+    border: 1px solid #f0f0f0;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+    position: relative;
+    overflow: hidden;
+}
+
+.hat::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 6px;
+    height: 100%;
+    background: #026aac;
+    opacity: 0.8;
+}
+
+.hat:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 25px rgba(2, 106, 172, 0.1);
+    background-color: #f8fbff;
+}
+
+.hat-yazı {
+    color: #2d3436;
+    font-weight: 600;
+    font-size: 1.1rem;
+    font-family: 'Poppins', sans-serif;
+    margin: 0;
+}
+
+/* -------------------------------------
+   MAP CONTAINER & RESPONSIVENESS
+------------------------------------- */
+#live-map-container {
+    transition: all 0.4s ease;
+}
+
+/* -------------------------------------
+   TABLET LAYOUT (601px - 1024px)
+------------------------------------- */
+@media screen and (max-width: 1024px) {
+    .wrapper2 {
+        margin-left: 0 !important;
+        padding: 20px !important;
+    }
+    
+    .minibüshatları {
+        grid-template-columns: 1fr;
+    }
+
+    #live-map-container {
+        width: 100% !important;
+        padding: 15px;
+        margin-bottom: 20px;
+    }
+
+    #map {
+        height: 500px !important;
+    }
+}
+
+/* -------------------------------------
+   MOBILE LAYOUT (≤600px)
+------------------------------------- */
+@media screen and (max-width: 600px) {
+    .wrapper2 {
+        padding: 15px !important;
+        margin-left: 0 !important;
+    }
+
+    .breadcrumb-nav {
+        font-size: 0.85rem;
+        margin-bottom: 15px;
+    }
+
+    .hat {
+        padding: 18px 20px;
+        border-radius: 15px;
+    }
+
+    .hat-yazı {
+        font-size: 1rem;
+    }
+
+    #map {
+        height: 400px !important;
+    }
+
+    .live-info-box {
+        position: relative !important;
+        top: 10px !important;
+        right: 0 !important;
+        width: 100%;
+        margin-top: 15px;
+        background: #f8f9fa !important;
+        box-shadow: none !important;
+        border: 1px dashed #026aac44 !important;
+    }
+
+    .secili-hat-bilgi {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+        font-size: 0.95rem;
+    }
+
+    .secili-hat-bilgi button {
+        width: 100%;
+        text-align: center;
+    }
+}

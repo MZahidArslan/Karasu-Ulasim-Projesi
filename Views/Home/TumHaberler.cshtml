@@ -1,0 +1,31 @@
+@model List<uluşaım_sitesi.Models.Haber>
+@{
+    ViewData["Title"] = "Tüm Haberler";
+}
+
+<section class="page-hero">
+    <h1>Haber Arşivi</h1>
+    <p>Karasu Ulaşım ile ilgili güncel haberler ve gelişmeler.</p>
+</section>
+
+<div class="inner-wrap">
+    <div class="news-grid-archive"> @foreach (var item in Model)
+        {
+            <div class="news-card haber-trigger" 
+                 style="cursor:pointer;"
+                 data-title="@item.Baslik"
+                 data-date="@item.Tarih.ToString("dd.MM.yyyy")"
+                 data-image="@item.ResimYolu"
+                 data-content="@item.Icerik">
+                
+                <div class="news-thumb">
+                    <img src="@item.ResimYolu" alt="@item.Baslik" />
+                </div>
+                <div class="news-body">
+                    <span class="news-cat">Haber</span>
+                    <div class="news-title">@item.Baslik</div>
+                    <div class="news-date">@item.Tarih.ToString("dd MMMM yyyy")</div>
+                </div>
+            </div>
+        }
+    </div> </div>

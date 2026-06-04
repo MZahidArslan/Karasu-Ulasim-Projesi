@@ -1,0 +1,41 @@
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="container-fluid">
+    <h1 class="mt-4">Yönetim Paneli</h1>
+    <p>Hoşgeldiniz! Sol menüden içerikleri yönetebilirsiniz.</p>
+
+    <div class="row mt-4">
+        <div class="col-md-3">
+            <div class="card text-white bg-primary mb-3">
+                <div class="card-header">Haberler</div>
+                <div class="card-body">
+                    <h5 class="card-title">Haber Yönetimi</h5>
+                    <p class="card-text">Haber ekle, düzenle, sil.</p>
+                    <a asp-controller="Haberler" asp-action="Index" class="btn btn-light btn-sm">Git</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+             <div class="card text-white bg-success mb-3">
+                <div class="card-header">Hatlar</div>
+                <div class="card-body">
+                    <h5 class="card-title">Hat Yönetimi</h5>
+                    <p class="card-text">Otobüs hatlarını yönet.</p>
+                    <a asp-controller="Hatlar" asp-action="Index" class="btn btn-light btn-sm">Git</a>
+                </div>
+            </div>
+        </div>
+          <div class="col-md-3">
+             <div class="card text-white bg-warning mb-3">
+                <div class="card-header">Duraklar</div>
+                <div class="card-body">
+                    <h5 class="card-title">Harita Durakları</h5>
+                    <p class="card-text">Harita noktalarını düzenle.</p>
+                    <a asp-controller="Duraklar" asp-action="Index" class="btn btn-light btn-sm">Git</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

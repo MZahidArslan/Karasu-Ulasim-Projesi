@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Karasu Ulaşım</title>
+    <link rel="icon" type="image/png" href="~/img/sakarya ulaşım logo.png" />
+    <link rel="stylesheet" href="~/css/site.css?v=@DateTime.Now.Ticks" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body>
+
+    <header class="site-header">
+        <div class="header-inner">
+            <a asp-controller="Home" asp-action="Index" class="site-logo">
+                <img src="~/img/belediyelogo.png" alt="Logo" />
+                <div class="logo-text">
+                    <span class="logo-title">Karasu Ulaşım</span>
+                    <span class="logo-sub">Sakarya Büyükşehir Belediyesi</span>
+                </div>
+            </a>
+            <nav class="main-nav">
+                <a asp-controller="Home" asp-action="Index" class="nav-link">Anasayfa</a>
+                <a asp-controller="Home" asp-action="OtobusumNerede" class="nav-link">Otobüsüm Nerede?</a>
+                <a asp-controller="Home" asp-action="NasilGiderim" class="nav-link">Nasıl Giderim?</a>
+                <a asp-controller="Home" asp-action="Hatlar" class="nav-link">Hatlar</a>
+                <a asp-controller="Home" asp-action="Duraklar" class="nav-link">Duraklar</a>
+                <a asp-controller="Home" asp-action="OtobusSaatleri" class="nav-link">Sefer Saatleri</a>
+                <a asp-controller="Home" asp-action="UcretTarifesi" class="nav-link">Ücret Tarifesi</a>
+                <a asp-controller="Home" asp-action="Iletisim" class="nav-link">İletişim</a>
+            </nav>
+            <button class="mobile-menu-btn" id="mobileToggle">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+        <div class="mobile-nav" id="mobileNav">
+            <a asp-controller="Home" asp-action="Index"><i class="fas fa-home"></i> Anasayfa</a>
+            <a asp-controller="Home" asp-action="OtobusumNerede"><i class="fas fa-map-marker-alt"></i> Otobüsüm Nerede?</a>
+            <a asp-controller="Home" asp-action="NasilGiderim"><i class="fas fa-route"></i> Nasıl Giderim?</a>
+            <a asp-controller="Home" asp-action="Hatlar"><i class="fas fa-bus"></i> Hatlar</a>
+            <a asp-controller="Home" asp-action="Duraklar"><i class="fas fa-map-pin"></i> Duraklar</a>
+            <a asp-controller="Home" asp-action="OtobusSaatleri"><i class="fas fa-clock"></i> Sefer Saatleri</a>
+            <a asp-controller="Home" asp-action="UcretTarifesi"><i class="fas fa-tags"></i> Ücret Tarifesi</a>
+            <a asp-controller="Home" asp-action="Iletisim"><i class="fas fa-phone"></i> İletişim</a>
+        </div>
+    </header>
+
+    <main class="page-main">
+        @RenderBody()
+    </main>
+
+    <footer class="site-footer">
+        <div class="modal-overlay" id="haberModal">
+    <div class="modal-box">
+        <button class="modal-close" id="modalClose">&times;</button>
+        <img id="modalImg" class="modal-img" src="" alt="" style="display:none;" />
+        <div class="modal-title" id="modalTitle"></div>
+        <div class="modal-date"  id="modalDate"></div>
+        <div class="modal-text"  id="modalText"></div>
+    </div>
+</div>
+        <div class="footer-inner">
+            <div class="footer-brand">
+                <div class="footer-logo">
+                    <img src="~/img/sakarya ulaşım logo.png" alt="Logo" />
+                    <div>
+                        <div class="footer-logo-title">Karasu Ulaşım</div>
+                        <div class="footer-logo-sub">Sakarya Büyükşehir Belediyesi</div>
+                    </div>
+                </div>
+                <p class="footer-desc">Karasu ilçesinde güvenli, hızlı ve konforlu toplu ulaşım hizmetleri. 7/24 hizmetinizdeyiz.</p>
+                <div class="footer-social">
+                    <a href="#"><i class="fab fa-facebook-f"></i></a>
+                    <a href="#"><i class="fab fa-instagram"></i></a>
+                    <a href="#"><i class="fab fa-twitter"></i></a>
+                    <a href="#"><i class="fab fa-youtube"></i></a>
+                </div>
+            </div>
+            <div class="footer-col">
+                <h4>Hızlı Bağlantılar</h4>
+                <ul>
+                    <li><a asp-controller="Home" asp-action="Index">Anasayfa</a></li>
+                    <li><a asp-controller="Home" asp-action="OtobusumNerede">Otobüsüm Nerede?</a></li>
+                    <li><a asp-controller="Home" asp-action="NasilGiderim">Nasıl Giderim?</a></li>
+                    <li><a asp-controller="Home" asp-action="Hatlar">Hatlar</a></li>
+                    <li><a asp-controller="Home" asp-action="Duraklar">Duraklar</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Hizmetler</h4>
+                <ul>
+                    <li><a asp-controller="Home" asp-action="OtobusSaatleri">Sefer Saatleri</a></li>
+                    <li><a asp-controller="Home" asp-action="UcretTarifesi">Ücret Tarifesi</a></li>
+                    <li><a href="~/pdf/onlineyukleme.pdf" target="_blank">Kart 54 Yükleme</a></li>
+                    <li><a href="~/pdf/toplutasimakurallari.pdf" target="_blank">Kullanım Kuralları</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>İletişim</h4>
+                <ul class="footer-contact-list">
+                    <li><i class="fas fa-map-marker-alt"></i><a href="https://maps.app.goo.gl/a1A4VUVDkUwa8viy8" target="_blank">Aziziye, 54500 Karasu/Sakarya</a></li>
+                    <li><i class="fas fa-envelope"></i><a href="mailto:info@sakaryaulasim.com">info@sakaryaulasim.com</a></li>
+                    <li><i class="fas fa-phone"></i><a href="tel:+902642345678">0 (264) 234 56 78</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            © 2025 Karasu Ulaşım — Sakarya Büyükşehir Belediyesi. Tüm Hakları Saklıdır.
+        </div>
+    </footer>
+
+  <script>
+    // 1. Mobil Menü Toggle
+    document.getElementById('mobileToggle').addEventListener('click', function () {
+        document.getElementById('mobileNav').classList.toggle('open');
+    });
+
+    // 2. Aktif Link Belirleme
+    var path = window.location.pathname.toLowerCase();
+    document.querySelectorAll('.main-nav .nav-link').forEach(function (l) {
+        var href = l.getAttribute('href');
+        if (href && path !== '/' && href.toLowerCase().includes(path.split('/').pop())) {
+            l.classList.add('active');
+        } else if (path === '/' && (href === '/' || href === '/Home/Index')) {
+            l.classList.add('active');
+        }
+    });
+
+    // 3. GENEL MODAL TETİKLEYİCİ (Haberler ve Duyurular için)
+    // Bu kısım sayfa fark etmeksizin çalışır
+    document.addEventListener('click', function (e) {
+        const trigger = e.target.closest('.haber-trigger'); // Tıklanan yerde bu class var mı?
+        
+        if (trigger) {
+            // Modal içeriğini doldur
+            document.getElementById('modalTitle').textContent = trigger.dataset.title || '';
+            document.getElementById('modalDate').textContent  = trigger.dataset.date  || '';
+            document.getElementById('modalText').textContent  = trigger.dataset.content || '';
+            
+            var img = document.getElementById('modalImg');
+            if (trigger.dataset.image && trigger.dataset.image !== "") { 
+                img.src = trigger.dataset.image; 
+                img.style.display = 'block'; 
+            } else { 
+                img.style.display = 'none'; 
+            }
+            
+            // Modalı aç
+            document.getElementById('haberModal').classList.add('open');
+        }
+
+        // Modalı Kapatma (Çarpı işareti veya dışarıya tıklama)
+        if (e.target.id === 'modalClose' || e.target.id === 'haberModal') {
+            document.getElementById('haberModal').classList.remove('open');
+        }
+    });
+</script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

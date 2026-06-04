@@ -1,0 +1,15 @@
+# Derleme klasörleri
+bin/
+obj/
+
+# Hassas Veritabanı Dosyaları
+app.db
+app.db-shm
+app.db-wal
+
+# Ayar ve Log Dosyaları
+appsettings.json
+appsettings.Development.json
+build_log*.txt
+error_log.html
+.vs/
